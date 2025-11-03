@@ -1,0 +1,191 @@
+/* Variáveis de Cores (Acessibilidade e Modo Escuro) */
+:root {
+    --cor-fundo: #f4f7f9;
+    --cor-texto: #333;
+    --cor-primaria: #007bff;
+    --cor-sucesso: #28a745;
+    --cor-perigo: #dc3545;
+    --cor-borda: #ddd;
+    --cor-sombra: rgba(0, 0, 0, 0.1);
+}
+
+/* Base e Layout Geral */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
+    margin: 0;
+    padding: 0 20px 40px;
+    line-height: 1.6;
+}
+
+header {
+    text-align: center;
+    padding: 20px 0;
+    border-bottom: 2px solid var(--cor-primaria);
+    margin-bottom: 20px;
+}
+
+main {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+section {
+    background-color: #fff;
+    padding: 20px;
+    margin-bottom: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px var(--cor-sombra);
+}
+
+h1, h2, h3 {
+    color: var(--cor-primaria);
+}
+
+/* Acessibilidade: Alto Contraste para Status */
+.valor {
+    font-weight: bold;
+    font-size: 1.2em;
+}
+
+.positivo {
+    color: var(--cor-sucesso); /* Verde: Receita/Saldo positivo */
+}
+
+.negativo {
+    color: var(--cor-perigo); /* Vermelho: Despesa/Dívida */
+}
+
+/* Formulário e Botões */
+.form-group {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+input[type="text"], input[type="date"], input[type="number"], select {
+    width: calc(100% - 22px);
+    padding: 10px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+button {
+    background-color: var(--cor-primaria);
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background-color 0.3s;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+.btn-perigo {
+    background-color: var(--cor-perigo);
+}
+
+.btn-perigo:hover {
+    background-color: #c82333;
+}
+
+/* Tabela */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    /* Adiciona bordas para melhor visualização do PDF */
+    border: 1px solid var(--cor-borda);
+}
+
+th, td {
+    padding: 10px;
+    text-align: left;
+    border: 1px solid var(--cor-borda);
+}
+
+th {
+    background-color: #e9ecef;
+    color: var(--cor-texto);
+}
+
+/* Componente de Calculadora (Estrutura básica) */
+#calculadora-ui {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr); /* 4 colunas + 1 científica */
+    gap: 8px;
+    padding: 15px;
+    background-color: #eee;
+    border-radius: 6px;
+}
+
+.display {
+    grid-column: 1 / span 5;
+    padding: 15px;
+    font-size: 1.8em;
+    text-align: right;
+    margin-bottom: 10px;
+}
+
+/* Acessibilidade: Leitor de Tela */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+}
+
+/* Estilos de Impressão (para o PDF) */
+@media print {
+    body {
+        background-color: #fff;
+        color: #000;
+    }
+    header, footer, #registro, #calculadora, .action-buttons, .alerta-dados {
+        display: none; /* Esconde elementos de interface e formulário */
+    }
+    section {
+        box-shadow: none; /* Remove a sombra para impressão */
+        border: 1px solid #000;
+        margin-bottom: 20px;
+        page-break-inside: avoid; /* Evita quebras de página no meio de seções */
+    }
+}
+
+/* Media Query para telas menores que 768px (smartphones) */
+@media (max-width: 768px) {
+    /* Faz as seções empilharem melhor em telas pequenas */
+    main section {
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+    
+    /* Faz a calculadora ocupar a tela inteira com espaçamento menor */
+    #calculadora-ui {
+        gap: 5px;
+    }
+
+    /* Reduz a fonte dos títulos para caberem melhor */
+    h1 {
+        font-size: 1.8em;
+    }
+    
+    /* Garante que a tabela não quebre o layout */
+    .tabela-container {
+        overflow-x: auto; /* Permite rolagem horizontal se a tabela for muito larga */
+    }
+}

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Controle Financeiro (PF/PJ) | Seu Dashboard</title>
+    
+    <link rel="stylesheet" href="style.css">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <header>
+        <h1 id="titulo-principal">📊 Controle Financeiro PF/PJ</h1>
+        
+        <div id="tipo-pessoa-seletor">
+            <label for="tipo-pessoa" class="sr-only">Selecione o tipo de controle:</label>
+            <select id="tipo-pessoa" aria-label="Selecione Pessoa Física ou Jurídica">
+                <option value="PF">Pessoa Física (CPF)</option>
+                <option value="PJ">Pessoa Jurídica (CNPJ)</option>
+            </select>
+            <p class="alerta-dados">⚠️ Dados não se misturam. Mude a opção para ver os dados salvos.</p>
+        </div>
+    </header>
+
+    <main>
+        
+        <section id="visao-geral" aria-labelledby="h2-visao-geral">
+            <h2 id="h2-visao-geral">Visão Geral e Balanço Mensal (<span id="current-type-display">PF</span>)</h2>
+            
+            <div id="saldo-atual" role="status" aria-live="polite">
+                <p>Receitas: <span id="valor-receitas" class="valor positivo">R$ 0,00</span></p>
+                <p>Despesas: <span id="valor-despesas" class="valor negativo">R$ 0,00</span></p>
+                <p>Saldo Final: <span id="valor-saldo" class="valor">R$ 0,00</span></p>
+            </div>
+            
+            <div id="graficos-container">
+                <h3 aria-label="Gráfico de distribuição de despesas por categoria">Distribuição de Despesas</h3>
+                <canvas id="grafico-despesas"></canvas>
+            </div>
+        </section>
+
+        <section id="registro" aria-labelledby="h2-registro">
+            <h2 id="h2-registro">Novo Registro de Transação</h2>
+            <form id="form-transacao">
+                
+                <div class="form-group">
+                    <label for="data-registro">Data:</label>
+                    <input type="date" id="data-registro" required aria-required="true">
+                </div>
+
+                <div class="form-group">
+                    <label for="descricao">Descrição:</label>
+                    <input type="text" id="descricao" required placeholder="Ex: Salário, Aluguel, Compra de Material">
+                </div>
+                
+                <div class="form-group">
+                    <label for="valor">Valor (R$):</label>
+                    <input type="number" id="valor" required min="0.01" step="0.01" placeholder="100.00">
+                </div>
+
+                <div class="form-group">
+                    <label for="tipo-categoria">Categoria:</label>
+                    <select id="tipo-categoria" required aria-required="true">
+                        <optgroup label="Receitas">
+                            <option value="receita_principal">Receita Principal/Salário</option>
+                            <option value="receita_extra">Receita Extra/Vendas</option>
+                        </optgroup>
+                        <optgroup label="Despesas Fixas">
+                            <option value="despesa_fixa_aluguel">Aluguel/Imóvel</option>
+                            <option value="despesa_fixa_servicos">Serviços Essenciais (água, luz, internet)</option>
+                            <option value="despesa_fixa_impostos">Impostos Fixos</option>
+                            <option value="despesa_fixa_outros">Outras Despesas Fixas</option>
+                        </optgroup>
+                        <optgroup label="Despesas Variáveis">
+                            <option value="despesa_variavel_alimentacao">Alimentação/Mercado</option>
+                            <option value="despesa_variavel_transporte">Transporte/Combustível</option>
+                            <option value="despesa_variavel_diversos">Gastos Diversos/Lazer</option>
+                        </optgroup>
+                        <optgroup label="Compromissos">
+                            <option value="investimento">Investimento/Poupança</option>
+                            <option value="parcelamento">Parcelamento (Carro, Moto, Casa)</option>
+                            <option value="divida_juros">Dívida com Juros (Cartão, Empréstimo)</option>
+                        </optgroup>
+                    </select>
+                </div>
+                
+                <button type="submit">Adicionar Transação</button>
+            </form>
+        </section>
+
+        <section id="transacoes" aria-labelledby="h2-transacoes">
+            <h2 id="h2-transacoes">Histórico de Transações</h2>
+            
+            <div class="tabela-container" tabindex="0" role="table" aria-label="Histórico detalhado de transações financeiras.">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Data</th>
+                            <th scope="col">Descrição</th>
+                            <th scope="col">Categoria</th>
+                            <th scope="col">Valor (R$)</th>
+                            <th scope="col">Saldo Acumulado</th>
+                            <th scope="col">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-transacoes">
+                        </tbody>
+                </table>
+            </div>
+            
+            <div class="action-buttons">
+                <button id="limpar-dados" class="btn-perigo">🗑️ Limpar Todos os Dados (<span id="limpar-tipo">PF</span>)</button>
+                <button id="exportar-pdf">📥 Exportar Relatório para PDF</button>
+            </div>
+        </section>
+        
+        <section id="calculadora" aria-labelledby="h2-calculadora">
+            <h2 id="h2-calculadora">Calculadora Básica</h2>
+            
+            <div id="calculadora-ui" class="calculadora-grid" role="application">
+                <input type="text" id="display" class="display" value="0" readonly aria-label="Display da calculadora">
+                </div>
+        </section>
+        
+        <section id="dividas" aria-labelledby="h2-dividas">
+            <h2 id="h2-dividas">Resumo de Dívidas e Parcelamentos</h2>
+            <div id="resumo-dividas">
+                <p>Total de Parcelamentos a Pagar: <span id="total-parcelas" class="valor">R$ 0,00</span></p>
+                <p>Total de Dívidas com Juros: <span id="total-dividas" class="valor">R$ 0,00</span></p>
+                <p class="alerta-dados">Procure usar descrições claras (ex: "Parcela 1/12 Carro") para melhor acompanhamento.</p>
+            </div>
+        </section>
+
+    </main>
+    
+    <footer>
+        <p>&copy; 2025 Meu Controle Pessoal | Código no <a href="LINK_DO_SEU_REPOSITORIO" target="_blank">GitHub</a></p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
